@@ -185,16 +185,16 @@ function draw() {
     const span = Math.max(22, (right-left)*.055);
     const rx = x(afterPrompt), ry = y(cumulative(afterPrompt));
     line(sx+7,sy,sx+span,sy,'seed-leader');
-    label(sx+span+6,sy+4,seed.time+' · Prompt muncul','seed-text','start');
-    label(sx+span+6,sy+4+labelGap,before+' unggahan sebelumnya','seed-note','start');
+    label(sx+span+6,sy+4,seed.time+' · Prompt muncul','seed-text on-fill','start');
+    label(sx+span+6,sy+4+labelGap,before+' unggahan sebelumnya','seed-note on-fill','start');
     line(rx,ry,rx+span,ry,'leader rise');
     disk(rx,ry,5,'milestone rise');
-    label(rx+span+6,ry+4,'+'+rise+' unggahan','stamp rise','start');
-    label(rx+span+6,ry+4+labelGap,'dalam 10 menit berikutnya','rise','start');
+    label(rx+span+6,ry+4,'+'+rise+' unggahan','stamp rise on-fill','start');
+    label(rx+span+6,ry+4+labelGap,'dalam 10 menit berikutnya','rise on-fill','start');
   } else {
     label(sx-10,sy-11,'Prompt muncul','seed-text','end');
-    label(sx+12,sy+22,'+'+(count-cumulative(0))+' unggahan','stamp last','start');
-    label(sx+12,sy+22+labelGap,'dalam 92 detik','last','start');
+    label(sx+12,sy+22,'+'+(count-cumulative(0))+' unggahan','stamp last on-fill','start');
+    label(sx+12,sy+22+labelGap,'dalam 92 detik','last on-fill','start');
   }
   barStart = floor + 8;
   markers = [];

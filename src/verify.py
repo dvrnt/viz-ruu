@@ -35,7 +35,9 @@ def check_kit():
         rgb = [v/255 for v in bytes.fromhex(tokens[name][1:])]
         vals = [v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in rgb]
         return sum(c*l for c,l in zip(vals,(.2126,.7152,.0722)))+.05
-    for a,b in [('ink','paper'), ('ink','marker'),('ink','peach'), ('tag','peach'),('muted','paper'),('muted','peach'),('orange','peach'),('blue','white'),('action','white'),('edge','paper'),('line-shade','chart-marker')]:
+    for a,b in [('ink','paper'), ('ink','marker'),('ink','peach'), ('tag','peach'),('muted','paper'),('muted','peach'),
+                ('orange','peach'),('blue','white'),('action','white'),('edge','paper'),('line-shade','chart-marker'),
+                ('muted','chart-marker'),('orange','chart-marker'),('blue','chart-marker')]:
         ratio=luminance(b)/luminance(a)
         assert ratio >= (3 if a in ('edge','line-shade') else 4.5), (a,b,ratio)
 
@@ -220,6 +222,25 @@ def layouts(page):
     print('Layout: 13 widths, both ranges, touch controls, forced colors, and chart bounds passed.')
 
 
+def phone_checks(browser):
+    page = browser.new_page(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True,
+                            device_scale_factor=2, color_scheme='light', offline=True)
+    page.goto((ROOT/'index.html').as_uri())
+    assert page.evaluate('''() => innerWidth === 390 && scrollY === 0 &&
+        document.querySelector('#pickedPosts .words').getBoundingClientRect().bottom <= innerHeight''')
+    page.tap('#graphArea .stamp.rise')
+    assert page.locator('#postCount').inner_text() == '106 dari 144 unggahan'
+    page.tap('#graphArea .seed-text')
+    assert page.locator('#clock').inner_text() == '09:56:32 WIB'
+    page.tap('#timeNext')
+    assert page.locator('#clock').inner_text() == '09:56:39 WIB'
+    page.tap('#log > summary')
+    expect(page.locator('#records tr')).to_have_count(144)
+    assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+    page.close()
+    print('Phone: prompt visible at launch, milestone taps, navigation and archive passed.')
+
+
 if __name__=='__main__':
     data=extract()
     check_poster(data['posts'])
@@ -233,6 +254,7 @@ if __name__=='__main__':
         page.on('request',lambda req: errors.append(req.url) if req.url.startswith('http') else None)
         browser_checks(page,data)
         layouts(page)
+        phone_checks(browser)
         assert not errors, errors
         browser.close()
     print('PASS: offline chronology and print editions.')

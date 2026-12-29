@@ -62,7 +62,11 @@ h2 { font-size: var(--small); font-weight: var(--medium); }
 
 #graphArea { height: var(--graph-height); margin-block: var(--xs) var(--sm); touch-action: pan-y; cursor: crosshair; }
 #graphArea svg { display: block; width: 100%; height: 100%; user-select: none; }
-#graphArea text { fill: var(--muted); font: var(--plain) var(--small) var(--sans); }
+#graphArea text {
+  fill: var(--muted); font: var(--plain) var(--small) var(--sans);
+  paint-order: stroke; stroke: var(--white); stroke-width: var(--xs); stroke-linejoin: round;
+}
+#graphArea text.on-fill { stroke: var(--chart-marker); }
 #graphArea .tick { font-size: var(--legend); }
 #graphArea .grid { stroke: var(--rule); stroke-width: var(--hair); stroke-dasharray: var(--xs) var(--xs); }
 #graphArea .axis { stroke: var(--edge); stroke-width: var(--hair); }
@@ -153,6 +157,7 @@ tr.current td:first-child { border-left: var(--ring) solid var(--action); }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition: none !important; } }
 @media (forced-colors: active) {
   #graphArea .area { fill: Canvas; }
+  #graphArea text, #graphArea text.on-fill { stroke: Canvas; }
   #graphArea text, #graphArea .dot, #graphArea .seed-dot, #graphArea .bar, #graphArea .milestone { fill: CanvasText !important; }
   #graphArea path:not(.area), #graphArea line, #graphArea .pointer { stroke: CanvasText; }
   #graphArea .chosen { stroke: Highlight; }
