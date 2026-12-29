@@ -1,7 +1,5 @@
-"""Package the verified X archive, presentation and downloadable poster in one file."""
-import base64
+"""Package the verified X archive and interactive timeline in one offline file."""
 import json
-from pathlib import Path
 from extract import ROOT, check, TAG, PHRASE
 
 
@@ -17,7 +15,6 @@ def main():
     page = read('src/story.html')
     for key, value in [
         ('STYLE', read('design/tokens.css') + '\n' + read('design/kit.css')),
-        ('PNG', base64.b64encode((ROOT / 'infografik.png').read_bytes()).decode()),
         ('SCRIPT', read('src/story.js')),
         ('DATA', inline),
     ]:

@@ -4,7 +4,7 @@ import json
 import re
 import struct
 import xml.etree.ElementTree as ET
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from extract import ROOT, extract
 
 
@@ -82,7 +82,9 @@ def browser_checks(page, data):
     page.set_default_timeout(4000)
     assert json.loads(page.locator('#archive').text_content()) == data
     posts = data['posts']
-    assert page.locator('h1').text_content() == 'Dari Prompt ke Lonjakan Tagar'
+    assert page.locator('h1').inner_text() == page.title() == 'Dari Prompt ke Lonjakan Tagar'
+    assert page.locator('.mast, .lead, #download, [download]').count() == 0
+    assert 'data:image/png;base64,' not in page.content()
     sheet = page.locator('main.sheet')
     assert sheet.count() == 1 and sheet.locator(':scope > header:first-child > h1:first-child').count() == 1
     assert sheet.evaluate('s => getComputedStyle(s).backgroundColor') == 'rgb(255, 255, 255)'
@@ -102,12 +104,18 @@ def browser_checks(page, data):
     offsets = sorted(int(t[:2])*60+int(t[3:])-(9*60+55) for t in minutes)
     bars = graph.locator('.bar[data-minute]')
     assert sorted(bars.evaluate_all('bs => bs.map(b => Number(b.dataset.minute))')) == offsets
+    graph.locator('.stamp.rise').click()
+    ten_minutes = [p for p in posts if p['delta'] <= 600]
+    check_selection(page, ten_minutes[-1:], len(ten_minutes))
+    graph.locator('.seed-text').click()
+    check_selection(page, posts[37:38], 38)
 
     log = page.locator('details#log')
     summary = log.locator('summary')
     assert '144 unggahan' in summary.locator('#total').text_content()
     assert not page.locator('#records').is_visible()
     summary.press('Enter')
+    expect(page.locator('#records tr')).to_have_count(144)
     assert page.locator('#records').is_visible()
     result = page.locator('#records tr').evaluate_all('''rs => rs.map(r => [
         r.dataset.id, r.querySelector('time').textContent, r.querySelector('.words').textContent,
@@ -127,10 +135,11 @@ def browser_checks(page, data):
     extra.press('Enter')
     assert page.locator('#pickedPosts .words:visible').count() == 6
     extra.press('Enter')
-    log.locator('#seed').press('Space')
-    check_selection(page, posts[37:38], 38)
+    assert log.locator('#seed').is_disabled()
     page.uncheck('#matches')
     assert page.locator('#records tr').count() == 144
+    log.locator('#seed').press('Space')
+    check_selection(page, posts[37:38], 38)
     summary.click()
     graph.press('ArrowRight')
     check_selection(page, posts[38:39], 39)
@@ -162,7 +171,7 @@ def browser_checks(page, data):
     assert clock.text_content() == '09:56:39 WIB'
     check_selection(page, posts[38:39], 39)
     summary.click()
-    assert page.locator('#records tr').count() == 56
+    expect(page.locator('#records tr')).to_have_count(56)
     page.check('#matches')
     assert page.locator('#records tr').count() == 55
     assert graph.locator('.dot[data-delta]').count() == 55
@@ -186,7 +195,8 @@ def layouts(page):
                 const points=[...document.querySelectorAll('#graphArea .dot, #graphArea .bar, #graphArea .seed-dot')].map(p=>p.getBoundingClientRect());
                 const intersect=(a,b)=> a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top;
                 const fits=labels.length>0 && points.length>0 && [...labels,...points].every(b=>b.left>=area.left-1 && b.right<=area.right+1 && b.top>=area.top-1 && b.bottom<=area.bottom+1);
-                const hits=points.some(p=>labels.some(l=>intersect(p,l)));
+                const hits=points.some(p=>labels.some(l=>intersect(p,l))) ||
+                    labels.some((a,i)=>labels.slice(i+1).some(b=>intersect(a,b)));
                 const buttons=[...document.querySelectorAll('button,select,summary,.filter')].filter(b=>b.offsetParent);
                 const clipped=[...document.querySelectorAll('.heading,.toolbar,#reading,#pickedPosts,.words,summary')]
                     .filter(e=>e.offsetWidth && (e.scrollWidth>e.clientWidth+1 || e.scrollHeight>e.clientHeight+1));

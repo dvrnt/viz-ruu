@@ -7,101 +7,77 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
-<title>Satu frasa, 135 akun | RUU Ketenagakerjaan</title>
+<title>Dari Prompt ke Lonjakan Tagar</title>
 <style><!--STYLE--></style>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
   <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
   <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
-  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
-  <symbol id="list" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="m6 4 13 8-13 8Z"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
 </svg>
-<header class="mast wrap">
-  <div class="brand"><svg viewBox="0 0 32 32" class="logo" fill="currentColor" aria-hidden="true"><circle cx="5" cy="26" r="4"/><circle cx="16" cy="26" r="4"/><circle cx="27" cy="26" r="4"/><circle cx="16" cy="16" r="4"/><circle cx="27" cy="16" r="4"/><circle cx="16" cy="6" r="4"/></svg>RUU Ketenagakerjaan</div>
-  <div class="dateline"><time datetime="2026-04-17">17 April 2026</time><span>WIB</span></div>
-  <a id="download" class="button download" href="data:image/png;base64,<!--PNG-->" download="Kronologi-RUU.png" aria-label="Unduh infografik PNG"><svg class="icon" aria-hidden="true"><use href="#save"/></svg><span>Unduh infografik</span></a>
-</header>
-<main class="wrap">
-  <div class="lead">
-    <h1>Satu frasa, 135 akun</h1>
-    <p>Di X, <strong>37 akun</strong> menulis “<mark>DPR Rangkul Pengusaha dan Pekerja</mark>” sebelum instruksi @AyanaHumairah muncul. Setelah itu, <strong>98 akun lain</strong> memakai frasa yang sama.</p>
-  </div>
-  <noscript>Aktifkan JavaScript untuk menjelajahi kronologi atau unduh infografik melalui tombol di atas.</noscript>
-  <section class="sheet" aria-labelledby="chronology">
+<main class="wrap sheet" aria-labelledby="chronology">
+  <header class="heading">
+    <h1 id="chronology">Dari Prompt ke Lonjakan Tagar</h1>
+    <p class="meta"><span class="hash">#DialogRUUKetenagakerjaan</span><time datetime="2026-04-17">17 April 2026</time></p>
+  </header>
+  <noscript>Aktifkan JavaScript untuk melihat grafik dan membaca unggahan.</noscript>
+  <section class="plot" aria-labelledby="metric">
     <div class="toolbar">
-      <div><h2 id="chronology">Kapan frasa itu muncul?</h2>
-      <p id="explanation"></p></div>
-      <div class="segment" role="group" aria-label="Rentang waktu">
-        <button type="button" id="short" aria-pressed="true">±92 detik</button>
-        <button type="button" id="all" aria-pressed="false">Seluruh waktu</button>
-      </div>
+      <h2 id="metric">Unggahan kumulatif</h2>
+      <label class="range">
+        <select id="range" aria-label="Rentang waktu">
+          <option value="all">Seluruh waktu</option>
+          <option value="short">±92 detik</option>
+        </select>
+        <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+      </label>
     </div>
-    <div id="graphArea" tabindex="0" role="slider" aria-label="Waktu unggahan. Gunakan tombol panah untuk menelusuri kronologi" aria-orientation="horizontal" aria-describedby="explanation chartHint" aria-valuemin="1"></div>
-    <div class="underplot">
-      <ul class="legend" aria-label="Keterangan grafik">
-        <li><span class="line"></span>Akun unik kumulatif</li>
-        <li><span class="symbol" id="keyMark"></span><span id="unitKey">1 titik = 1 unggahan</span></li>
-        <li><span class="symbol seed"></span>Instruksi</li>
-        <li id="tagKey" hidden><span class="symbol hollow"></span>Hanya tagar</li>
-      </ul>
-      <span id="chartHint">Pilih waktu untuk membaca unggahan.</span>
-    </div>
-    <div class="transport">
+    <p id="explanation" class="sr"></p>
+    <div id="graphArea" tabindex="0" role="slider" aria-label="Waktu unggahan" aria-orientation="horizontal" aria-describedby="explanation chartHint" aria-valuemin="1"></div>
+    <p id="chartHint" class="sr">Gunakan panah kiri atau kanan untuk berpindah waktu. Tombol Home dan End menuju unggahan pertama dan terakhir.</p>
+  </section>
+  <section class="preview" aria-label="Unggahan terpilih">
+    <div class="toolbar">
+      <div id="reading"><strong id="clock"></strong><span id="postCount"></span></div>
       <div class="pager" role="group" aria-label="Telusuri waktu">
         <button class="button square" type="button" id="timePrev" aria-label="Waktu sebelumnya"><svg class="icon" aria-hidden="true"><use href="#prev"/></svg></button>
         <button class="button square solid" type="button" id="playback" aria-label="Putar kronologi"><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
         <button class="button square" type="button" id="timeNext" aria-label="Waktu berikutnya"><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
       </div>
-      <div id="reading"><div><strong id="clock"></strong><span id="accountCount"></span></div><a id="pickedLink" href="#archiveTitle"></a></div>
-      <div class="pickers" role="group" aria-label="Pilih peristiwa">
-        <button type="button" id="first" class="button">6 akun pertama</button>
-        <button type="button" id="seed" class="button">Instruksi</button>
-        <button type="button" id="following" class="button">+7 detik</button>
-      </div>
     </div>
+    <div id="pickedPosts"></div>
     <p class="sr" id="announcer" role="status"></p>
   </section>
-  <section aria-labelledby="archiveTitle" class="log">
+  <details id="log" class="disclosure">
+    <summary><span id="total"></span><svg class="icon" aria-hidden="true"><use href="#down"/></svg></summary>
     <div class="toolbar">
-      <div><h2 id="archiveTitle" tabindex="-1">Kronologi unggahan</h2><p id="total" role="status"></p></div>
-      <div class="tools">
-        <label class="filter"><input id="matches" type="checkbox">Hanya frasa yang cocok</label>
-        <button class="button" type="button" id="swap" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#list"/></svg><span>Baca sebagai tabel</span></button>
+      <div class="pickers" role="group" aria-label="Pilih peristiwa">
+        <button type="button" id="first" class="button">Awal</button>
+        <button type="button" id="seed" class="button">Prompt</button>
+        <button type="button" id="following" class="button">+7 detik</button>
       </div>
+      <label class="filter"><input id="matches" type="checkbox">Hanya frasa yang cocok</label>
     </div>
-    <p id="atMinute" hidden></p>
-    <div id="inspect">
-      <div id="pickedPosts"></div>
-      <button class="button more" id="more" type="button">Tampilkan waktu berikutnya</button>
-    </div>
-    <div id="tableBox" class="sheet tablebox" tabindex="0" role="region" aria-label="Tabel kronologis unggahan" hidden>
+    <p id="accountCount" role="status"></p>
+    <div id="tableBox" class="tablebox" tabindex="0" role="region" aria-label="Tabel kronologis unggahan">
       <table>
         <caption class="sr">Unggahan pada 17 April 2026 sesuai rentang waktu dan penyaring yang dipilih</caption>
         <thead><tr><th scope="col">Waktu WIB</th><th scope="col">Akun dan kategori</th><th scope="col">Teks unggahan</th></tr></thead>
         <tbody id="records"></tbody>
       </table>
     </div>
-  </section>
-  <section class="notes" aria-labelledby="limits">
-    <h2 id="limits">Bagaimana membaca kronologi ini?</h2>
-    <p>Enam akun pertama menulis frasa yang sama pada 09:55:00 WIB. Dalam 92 detik sebelum instruksi muncul, tercatat 37 akun. Dalam 92 detik sesudahnya, 18 akun lain ikut memakai frasa itu. Angka 98 mencakup seluruh waktu setelah instruksi sampai 11:40:50.</p>
-    <p>Setelah instruksi, 104 akun menerbitkan 106 unggahan bertagar ini. Dari jumlah itu, 98 akun memakai frasa yang diminta dalam 100 unggahan. Dua akun memakainya dua kali. Sebanyak 62 unggahan berakhir persis dengan tagar lalu frasa tersebut.</p>
-    <p>Kemiripan waktu dan pilihan kata bisa menjadi petunjuk adanya koordinasi. Data ini saja tidak cukup untuk menyimpulkan percakapan direkayasa. Urutan waktu tidak membuktikan bahwa akun lain mengikuti unggahan @AyanaHumairah, bahwa unggahan dijadwalkan otomatis, atau bahwa penulis memakai AI.</p>
-    <details>
-      <summary>Sumber dan cara menghitung</summary>
-      <p>Arsip lokal memuat 144 unggahan dari 142 akun X bertagar <b>#DialogRUUKetenagakerjaan</b> pada 17 April 2026. Ini bagian dari arsip 463.362 unggahan X, bukan semua percakapan di X. Satu unggahan @AyanaHumairah memuat instruksi. Kami memisahkannya dari 143 unggahan lain.</p>
-      <p>Dari 143 unggahan itu, 135 memuat “DPR Rangkul Pengusaha dan Pekerja” persis seperti tertulis dan dua berbeda dalam penggunaan huruf kapital. Enam lainnya memakai tagar tanpa frasa itu. Satu unggahan dihitung sekali, meski frasanya muncul lebih dari sekali. Sorotan kuning menandai frasa tersebut. Tagar berwarna biru.</p>
-      <p>Penutup yang sama berarti teks berakhir persis dengan tagar, satu spasi, lalu frasa sesuai instruksi. Teks identik berarti seluruh isi unggahan dalam arsip sama, termasuk kapitalisasi dan spasi. Kesamaan potongan kalimat tidak berarti seluruh teks sama.</p>
-      <p>Garis menunjukkan berapa akun berbeda yang sudah memakai frasa itu, tanpa menghitung instruksi. Setiap akun hanya menambah angka satu kali. Sumbu waktu berskala linear. Titik di bawah garis mewakili unggahan dan digeser hanya ke atas agar tidak bertumpuk. Batang menunjukkan jumlah unggahan pada setiap menit. Tombol putar berpindah antardetik yang memuat unggahan, bukan mengikuti waktu sebenarnya.</p>
-      <p>Jam ditampilkan dalam WIB (UTC+7) hingga detik. Urutan unggahan pada detik yang sama tidak diketahui. Pilih nama akun untuk membuka tautan ke unggahan di X. Tautan berasal dari arsip dan mungkin sudah tidak aktif.</p>
-    </details>
-  </section>
+  </details>
+  <details class="disclosure notes">
+    <summary>Sumber dan metode<svg class="icon" aria-hidden="true"><use href="#down"/></svg></summary>
+    <p>Grafik menghitung unggahan bertagar <b>#DialogRUUKetenagakerjaan</b> dalam arsip X pada 17 April 2026, bukan seluruh percakapan di X. Waktu mengikuti WIB. Satu unggahan berisi prompt, 37 terbit sebelumnya dan 106 setelahnya. Urutan ini tidak membuktikan bahwa prompt memicu unggahan lain.</p>
+    <p>Garis menunjukkan total unggahan hingga waktu yang dipilih, termasuk prompt. Pilih batang untuk membaca satu menit atau pilih <b>±92 detik</b> untuk melihat unggahan di sekitar prompt. Tombol putar berpindah antardetik yang memuat unggahan, bukan mengikuti waktu sebenarnya.</p>
+    <p>Di luar prompt, 135 akun memakai frasa yang disorot dalam 137 unggahan, termasuk dua dengan kapitalisasi berbeda. Penyaring frasa hanya berlaku pada tabel. Nama akun menautkan unggahan asli di X.</p>
+  </details>
 </main>
-<footer class="wrap">Sumber: arsip unggahan X, 17 April 2026. Teks ditampilkan sesuai arsip.</footer>
 <script id="archive" type="application/json"><!--DATA--></script>
 <script><!--SCRIPT--></script>
 </body>
