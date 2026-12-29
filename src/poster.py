@@ -18,11 +18,20 @@ assert data['date'] == '2026-04-17' and data['timezone'] == 'Asia/Jakarta'
 assert len(posts) == 144 and len({p['handle'].lower() for p in posts}) == 142
 
 
-def matches(group):
-    return sum(phrase.casefold() in p['text'].casefold() for p in group)
+def accounts(group):
+    return {p['handle'].casefold() for p in group}
 
 
-assert (matches(before), len(before), matches(after), len(after)) == (37, 37, 100, 106)
+matching = [p for p in before + after if phrase.casefold() in p['text'].casefold()]
+early = accounts(before)
+late = accounts(matching) - early
+window = [p for p in matching if abs(p['delta']) <= 92]
+following = accounts(window) - early
+assert (len(matching), len(early), len(late), len(accounts(matching))) == (137, 37, 98, 135)
+assert len(window) == len(accounts(window)) == 55 and len(following) == 18
+assert sum(p['delta'] == -92 for p in window) == 6
+assert window[0]['time'] == '09:55:00' and posts[-1]['time'] == '11:40:50'
+assert all(tag.casefold() in p['text'].casefold() for p in posts)
 svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" xml:space="preserve">']
 add = svg.append
 
@@ -56,7 +65,7 @@ def quote(post, y, lines):
     for i, line in enumerate(lines):
         body = escape(line).replace(tag, f'<tspan fill="{tokens["tag"]}" font-weight="700">{tag}</tspan>')
         body = body.replace(phrase, f'<tspan class="phrase" font-weight="700">{phrase}</tspan>')
-        label(68, y+59+i*46, body, 33)
+        label(68, y+48+i*39, body, 33)
     add('</g>')
 
 
@@ -67,27 +76,50 @@ for col, count in enumerate([1, 3, 2]):
 label(120, 64, 'RUU KETENAGAKERJAAN', 23, 'blue', 700, attrs='letter-spacing="2"')
 label(1012, 64, '17 April 2026  /  WIB', 25, 'muted', 600, attrs='text-anchor="end"')
 rect(68, 92, 944, 2, 'ink')
-label(64, 195, 'Jejak satu instruksi di X', 81, 'ink', 700, 'display', 'letter-spacing="-2"')
-label(68, 258, 'Frasa yang diminta sudah muncul dalam 37 unggahan', 33)
-label(68, 304, 'sebelum instruksi. Tujuh detik setelahnya, frasa itu muncul lagi.', 33)
-rect(68, 347, 944, 2, 'rule')
-quote(reference, 406, ['tambahkan  '+tag+' ', phrase+' dalam narasi'])
-rect(68, 555, 944, 2, 'rule')
-quote(example, 614, ['Menuju regulasi seimbang, Apindo dan KSPDI sepakat ', 'bedah bersama RUU ketenagakerjaan. ', tag+' ', phrase])
-rect(0, 860, 1080, 349, 'white')
-for x, group, name in [(68, before, 'SEBELUM'), (420, after, 'SESUDAH')]:
-    label(x, 912, name+' INSTRUKSI', 21, 'muted', 700, attrs='letter-spacing="1.5"')
-    label(x-2, 984, f'{matches(group)} dari {len(group)}', 61, 'blue', 700, 'display')
-    for i in range(len(group)):
-        dot(x+10+27*(i//5), 1026+26*(i%5), i < matches(group))
-rect(394, 894, 2, 243, 'rule')
-dot(78, 1172)
-label(100, 1180, 'Memuat frasa', 23)
-dot(305, 1172, False)
-label(327, 1180, 'Hanya tagar', 23)
-label(1012, 1180, 'Huruf besar dan kecil dihitung sama.', 23, 'muted', attrs='text-anchor="end"')
-label(68, 1265, 'Urutan waktu tidak membuktikan hubungan sebab akibat.', 29, 'ink', 600)
-label(68, 1312, 'Sumber: Arsip X, 144 unggahan dari 142 akun, termasuk satu instruksi.', 25, 'muted')
+label(64, 190, f'Satu frasa, {len(accounts(matching))} akun', 89, 'ink', 700, 'display', 'letter-spacing="-2"')
+label(68, 250, f'“{phrase}”', 38, 'blue', 700)
+label(68, 298, 'Enam akun pertama memakai frasa ini pada detik yang sama.', 32)
+rect(0, 334, 1080, 392, 'white')
+center = 'text-anchor="middle"'
+for x, group, when in [(295, early, 'sebelum'), (785, following, 'setelah')]:
+    label(x, 395, f'{len(group)} akun', 46, 'blue', 700, 'display', center)
+    label(x, 433, f'92 detik {when} instruksi', 27, 'muted', 600, attrs=center)
+rect(539, 368, 2, 244, 'orange')
+rect(80, 612, 920, 2, 'edge')
+for delta in range(-90, 91, 10):
+    rect(539+5*delta, 614, 2, 8, 'edge')
+# Keep exact seconds on x. Reuse the lowest vacant row to avoid overprinting.
+rows = []
+add('<g id="timeline">')
+for post in window:
+    x = 540 + 5*post['delta']
+    row = next((i for i, last in enumerate(rows) if x-last >= 15), len(rows))
+    if row == len(rows):
+        rows.append(x)
+    rows[row] = x
+    y = 598 - 16*row
+    assert y >= 450
+    add(f'<g><title>{post["time"]} @{escape(post["handle"])}</title>')
+    dot(x, y, r=5.5)
+    add('</g>')
+add('</g>')
+diamond(540, 613)
+label(68, 654, window[0]['time'], 27, 'ink', 700)
+label(540, 654, reference['time'], 27, 'orange', 700, attrs=center)
+label(1012, 654, '09:58:04', 27, 'ink', 700, attrs='text-anchor="end"')
+dot(80, 691, r=6)
+label(103, 700, '1 titik = 1 akun yang memakai frasa', 26)
+diamond(745, 691)
+label(771, 700, 'Instruksi', 26, 'orange', 700)
+quote(reference, 780, ['tambahkan  '+tag+' ', phrase+' dalam narasi'])
+rect(68, 903, 944, 2, 'rule')
+quote(example, 951, ['Menuju regulasi seimbang, Apindo dan KSPDI sepakat ', 'bedah bersama RUU ketenagakerjaan. ', tag+' ', phrase])
+rect(68, 1154, 944, 2, 'ink')
+label(68, 1202, posts[-1]['time'], 28, 'blue', 700)
+label(222, 1202, f'{len(early)} akun sebelum instruksi + {len(late)} akun lain setelahnya', 29, 'ink', 700)
+label(68, 1245, f'Frasa muncul dalam {len(matching)} unggahan, di luar instruksi.', 28)
+label(68, 1285, 'Urutan waktu tidak membuktikan hubungan sebab akibat.', 27, 'ink', 600)
+label(68, 1324, 'Sumber: Arsip X, 144 unggahan dari 142 akun, termasuk satu instruksi.', 24, 'muted')
 add('</svg>')
 
 with sync_playwright() as pw:
