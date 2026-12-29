@@ -1,5 +1,4 @@
 """Acceptance checks for the offline chronology. Run python -B src/verify.py."""
-import base64
 from collections import Counter
 import json
 import re
@@ -24,7 +23,6 @@ def check_poster(posts):
         group = svg.find('.//*[@id="post-' + p['id'] + '"]')
         assert ''.join(''.join(e.itertext()) for e in group.findall('{*}text')) == p['text']
     print('Poster: 55 positions, two quotes, PNG dimensions, PDF pages verified.')
-    return image
 
 
 def check_kit():
@@ -42,119 +40,179 @@ def check_kit():
         assert ratio >= (3 if a in ('edge','line-shade') else 4.5), (a,b,ratio)
 
 
-def browser_checks(page, data, image):
+def check_selection(page, group, count):
+    assert re.match(rf'^{count}\b', page.locator('#postCount').text_content())
+    picked = page.locator('#pickedPosts')
+    entries = picked.locator('.entry[data-id]')
+    assert entries.evaluate_all('es => es.map(e => e.dataset.id)') == [p['id'] for p in group]
+    assert picked.locator('.words').all_text_contents() == [p['text'] for p in group]
+    assert picked.locator('details[open]').count() == 0
+    assert picked.locator('details .entry').count() == len(group)-1
+    assert picked.locator('.words:visible').all_text_contents() == [group[0]['text']]
+
+
+def check_seconds(page, posts):
+    # Read hidden quotes too. Repeated accounts and the prompt each contribute a post.
+    actual = page.evaluate('''() => {
+        const graph = document.querySelector('#graphArea');
+        const key = key => graph.dispatchEvent(new KeyboardEvent('keydown', {key}));
+        key('Home');
+        const rows = [];
+        for (let i=0; i<Number(graph.getAttribute('aria-valuemax')); i++) {
+            rows.push([document.querySelector('#clock').textContent,
+                       parseInt(document.querySelector('#postCount').textContent),
+                       [...document.querySelectorAll('#pickedPosts .entry')].map(e =>
+                           [e.dataset.id, e.querySelector('.words').textContent])]);
+            key('ArrowRight');
+        }
+        return rows;
+    }''')
+    expected = []
+    count = 0
+    for t in sorted({p['time'] for p in posts}):
+        group = [[p['id'], p['text']] for p in posts if p['time']==t]
+        count += len(group)
+        expected.append([t+' WIB', count, group])
+    assert len(actual) == len(expected) == 125
+    assert actual == expected
+
+
+def browser_checks(page, data):
     page.goto((ROOT/'index.html').as_uri())
     page.set_default_timeout(4000)
     assert json.loads(page.locator('#archive').text_content()) == data
     posts = data['posts']
-    assert base64.b64decode(page.locator('#download').get_attribute('href').split(',')[1]) == image
-    assert page.locator('h1').inner_text() == 'Satu frasa, 135 akun'
-    assert page.locator('.dot').count()==55
-    assert page.locator('#graphArea .seed-dot').count()==2
-    with page.expect_download() as saved:
-        page.locator('#download').click()
-    assert saved.value.path().read_bytes() == image
-    assert page.locator('#clock').inner_text()=='09:56:32 WIB'
-    assert page.locator('#pickedPosts .words').all_text_contents() == [p['text'] for p in posts[37:42]]
-    assert '37 akun' in page.locator('#accountCount').inner_text()
-    page.click('#first')
-    assert page.locator('.moment').first.locator('article').count()==6
-    assert page.locator('#clock').inner_text()=='09:55:00 WIB'
-    assert '6 akun' in page.locator('#accountCount').inner_text()
-    page.click('#seed')
-    page.locator('#graphArea').press('ArrowRight')
-    assert page.locator('#pickedPosts article').first.get_attribute('data-id')==posts[38]['id']
-    assert '38 akun' in page.locator('#accountCount').inner_text()
-    page.click('#timeNext')
-    assert page.locator('.moment').first.locator('article').count()==2
-    assert '40 akun' in page.locator('#accountCount').inner_text()
-    page.click('#more')
-    assert page.locator('.moment').count()==9
-    page.click('#timePrev')
-    page.click('#playback')
-    page.locator('#clock').filter(has_text='09:56:40 WIB').wait_for()
-    page.click('#playback')
-    assert page.locator('#playback').get_attribute('aria-label')=='Putar kronologi'
-    page.click('#all')
-    assert '144 unggahan dari 142 akun' in page.locator('#total').inner_text()
-    page.locator('#graphArea').press('End')
-    assert '135 akun' in page.locator('#accountCount').inner_text()
-    assert page.locator('#clock').inner_text()=='11:40:50 WIB'
-    assert page.locator('#timeNext').is_disabled()
-    page.click('#swap')
-    result=page.locator('#records tr').evaluate_all('''rs=>rs.map(r=>[r.dataset.id,r.querySelector('time').innerText,r.querySelector('.words').textContent,r.querySelector('a').href,r.querySelector('a').innerText.trim()])''')
-    assert result==[[p['id'],p['time'],p['text'],p['url'],'@'+p['handle']] for p in posts]
-    assert page.locator('#records .words .hash').count()==144
-    assert page.locator('#records .words:not(:has(mark))').count()==6
+    assert page.locator('h1').text_content() == 'Dari Prompt ke Lonjakan Tagar'
+    sheet = page.locator('main.sheet')
+    assert sheet.count() == 1 and sheet.locator(':scope > header:first-child > h1:first-child').count() == 1
+    assert sheet.evaluate('s => getComputedStyle(s).backgroundColor') == 'rgb(255, 255, 255)'
+    assert page.locator('details[open]').count() == 0
+    ranges = page.locator('select#range')
+    assert ranges.input_value() == 'all'
+    assert ranges.locator('option').evaluate_all('os => os.map(o => o.value)') == ['all', 'short']
+    graph = page.locator('#graphArea')
+    clock = page.locator('#clock')
+    assert clock.text_content() == '09:56:32 WIB'
+    check_selection(page, posts[37:38], 38)
+    assert graph.locator('.seed-dot').count() > 0
+    labels = ' '.join(graph.locator('text').all_text_contents())
+    for pattern in (r'09:56:32', r'\b37\b', r'\+68.*10\s+menit', r'\b144\b'):
+        assert re.search(pattern, labels, re.S), labels
+    minutes = Counter(p['time'][:5] for p in posts)
+    offsets = sorted(int(t[:2])*60+int(t[3:])-(9*60+55) for t in minutes)
+    bars = graph.locator('.bar[data-minute]')
+    assert sorted(bars.evaluate_all('bs => bs.map(b => Number(b.dataset.minute))')) == offsets
+
+    log = page.locator('details#log')
+    summary = log.locator('summary')
+    assert '144 unggahan' in summary.locator('#total').text_content()
+    assert not page.locator('#records').is_visible()
+    summary.press('Enter')
+    assert page.locator('#records').is_visible()
+    result = page.locator('#records tr').evaluate_all('''rs => rs.map(r => [
+        r.dataset.id, r.querySelector('time').textContent, r.querySelector('.words').textContent,
+        r.querySelector('a').href, r.querySelector('a').textContent.trim()])''')
+    assert result == [[p['id'],p['time'],p['text'],p['url'],'@'+p['handle']] for p in posts]
+    assert page.locator('#records .words .hash').count() == 144
+    assert page.locator('#records .words:not(:has(mark))').count() == 6
     page.check('#matches')
-    assert page.locator('#records tr').count()==137
-    assert '137 unggahan dari 135 akun' in page.locator('#total').inner_text()
-    assert page.locator('#seed').is_disabled()
-    assert page.locator('.seed-path').count()==1
-    page.click('#short')
-    assert page.locator('#records tr').count()==55
+    assert page.locator('#records tr').count() == 137
+    assert '137 unggahan dari 135 akun' in page.locator('#accountCount').text_content()
+    assert bars.count() == len(minutes)
+    check_selection(page, posts[37:38], 38)
+    log.locator('#first').press('Enter')
+    assert clock.text_content() == '09:55:00 WIB'
+    check_selection(page, posts[:6], 6)
+    extra = page.locator('#pickedPosts details > summary')
+    extra.press('Enter')
+    assert page.locator('#pickedPosts .words:visible').count() == 6
+    extra.press('Enter')
+    log.locator('#seed').press('Space')
+    check_selection(page, posts[37:38], 38)
     page.uncheck('#matches')
-    assert page.locator('#records tr').count()==56
-    page.click('#all')
-    assert page.locator('#records tr').count()==144
-    page.click('#swap')
-    page.click('#seed')
-    # Check every second, including repeats and hashtag-only posts, using keyboard navigation.
-    actual=page.evaluate('''() => { const g=document.getElementById('graphArea'); const key=k=>g.dispatchEvent(new KeyboardEvent('keydown',{key:k})); key('Home'); const a=[]; for(let i=0;i<Number(g.getAttribute('aria-valuemax'));i++) {a.push([document.getElementById('clock').textContent.slice(0,8),parseInt(document.getElementById('accountCount').textContent),[...document.querySelectorAll('.moment:first-child article')].map(e=>e.dataset.id)]);key('ArrowRight')}return a;}''')
-    expected=[]
-    names=set()
-    for t in sorted({p['time'] for p in posts}):
-        group=[p for p in posts if p['time']==t]
-        names.update(p['handle'].lower() for p in group if p['category'] in ['Exact phrase','Case variant'])
-        expected.append([t,len(names),[p['id'] for p in group]])
-    assert actual == expected
-    assert len(actual)==125
-    # X coordinates use local clock minute boundaries, not offsets from 09:56:32.
-    minutes=Counter(p['time'][:5] for p in posts)
+    assert page.locator('#records tr').count() == 144
+    summary.click()
+    graph.press('ArrowRight')
+    check_selection(page, posts[38:39], 39)
+    page.locator('#timeNext').press('Enter')
+    check_selection(page, posts[39:41], 41)
+    page.click('#timePrev')
+    check_selection(page, posts[38:39], 39)
+    page.click('#playback')
+    clock.filter(has_text='09:56:40 WIB').wait_for()
+    page.click('#playback')
+    assert page.locator('#playback').get_attribute('aria-label') == 'Putar kronologi'
+    graph.press('End')
+    assert clock.text_content() == '11:40:50 WIB'
+    assert page.locator('#timeNext').is_disabled()
+    check_seconds(page, posts)
     for i,n in [(0,32),(1,13),(2,11),(105,1)]:
-        bar=page.locator(f'.bar[data-minute="{i}"]')
-        assert bar.count()==1
-        bar.click(force=True)
-        assert page.locator('.entry').count()==n, (i,page.locator('#atMinute').inner_text())
-        assert minutes[page.locator('#clock').inner_text()[:5]]==n
-    page.click('#short')
-    page.locator('.dot[data-delta="7"]').click(force=True)
-    assert page.locator('#clock').inner_text()=='09:56:39 WIB'
-    page.click('#seed')
-    page.click('summary')
-    assert page.locator('details').get_attribute('open') is not None
-    print('Archive: verified all 144 texts, URLs, handles and times. Keyboard: 125 active seconds. Playback, filters, links, minute selections and short view passed.')
+        graph.locator(f'.bar[data-minute="{i}"]').click(force=True)
+        minute = divmod(9*60+55+i, 60)
+        prefix = '%02d:%02d' % minute
+        assert clock.text_content().startswith(prefix) and minutes[prefix] == n
+        check_selection(page, [p for p in posts if p['time'].startswith(prefix)],
+                        sum(p['time'][:5] <= prefix for p in posts))
+    ranges.select_option('short')
+    assert graph.locator('.dot[data-delta]').count() == 55
+    assert graph.locator('.seed-dot').count() > 0
+    graph.press('End')
+    assert re.match(r'^56\b', page.locator('#postCount').text_content())
+    graph.locator('.dot[data-delta="7"]').click(force=True)
+    assert clock.text_content() == '09:56:39 WIB'
+    check_selection(page, posts[38:39], 39)
+    summary.click()
+    assert page.locator('#records tr').count() == 56
+    page.check('#matches')
+    assert page.locator('#records tr').count() == 55
+    assert graph.locator('.dot[data-delta]').count() == 55
+    page.uncheck('#matches')
+    summary.click()
+    assert page.locator('details[open]').count() == 0
+    print('Archive: 144 posts, 125 active seconds, playback, filters, minutes and short view passed.')
 
 
 def layouts(page):
     for w in (320,360,390,430,570,640,768,820,850,980,1024,1280,1440):
         page.set_viewport_size({'width':w,'height':890})
         for mode in ('short','all'):
-            page.click('#'+mode)
+            page.select_option('#range', mode)
+            assert page.locator('details[open]').count() == 0
+            assert page.locator('#pickedPosts .words:visible').count() == 1
             assert page.evaluate('document.documentElement.scrollWidth === innerWidth'), (w,mode)
             result=page.evaluate('''() => {
                 const area=document.querySelector('#graphArea').getBoundingClientRect();
                 const labels=[...document.querySelectorAll('#graphArea text')].map(t=>t.getBoundingClientRect());
-                const points=[...document.querySelectorAll('#graphArea .dot')].map(p=>p.getBoundingClientRect());
+                const points=[...document.querySelectorAll('#graphArea .dot, #graphArea .bar, #graphArea .seed-dot')].map(p=>p.getBoundingClientRect());
                 const intersect=(a,b)=> a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top;
-                const fits=labels.every(b=>b.left>=area.left-1 && b.right<=area.right+1 && b.top>=area.top && b.bottom<=area.bottom);
+                const fits=labels.length>0 && points.length>0 && [...labels,...points].every(b=>b.left>=area.left-1 && b.right<=area.right+1 && b.top>=area.top-1 && b.bottom<=area.bottom+1);
                 const hits=points.some(p=>labels.some(l=>intersect(p,l)));
-                const buttons=[...document.querySelectorAll('button:not([hidden]),.download,.filter')].filter(b=>b.offsetParent);
-                return [fits,hits,buttons.filter(b=>b.offsetHeight<44||b.offsetWidth<44).map(b=>b.id)];
+                const buttons=[...document.querySelectorAll('button,select,summary,.filter')].filter(b=>b.offsetParent);
+                const clipped=[...document.querySelectorAll('.heading,.toolbar,#reading,#pickedPosts,.words,summary')]
+                    .filter(e=>e.offsetWidth && (e.scrollWidth>e.clientWidth+1 || e.scrollHeight>e.clientHeight+1));
+                return [fits,hits,buttons.filter(b=>b.offsetHeight<44||b.offsetWidth<44).map(b=>b.id||b.tagName),
+                        clipped.map(e=>e.id||e.className||e.tagName)];
             }''')
-            assert result==[True,False,[]], (w,mode,result)
-        page.click('#swap')
+            assert result==[True,False,[],[]], (w,mode,result)
+        page.click('#log > summary')
         assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
-        page.click('#swap')
+        assert page.locator('#log button, #log .filter').evaluate_all(
+            'els => els.every(e => e.offsetWidth >= 44 && e.offsetHeight >= 44)'), w
+        page.click('#log > summary')
     page.emulate_media(forced_colors='active')
-    page.click('#following')
-    assert '38 akun' in page.locator('#accountCount').inner_text()
+    page.click('#log > summary')
+    page.locator('#log #following').press('Enter')
+    page.click('#log > summary')
+    assert page.locator('#clock').text_content() == '09:56:39 WIB'
+    assert re.match(r'^39\b', page.locator('#postCount').text_content())
+    page.locator('.notes > summary').press('Enter')
+    assert page.locator('.notes[open]').count() == 1
     print('Layout: 13 widths, both ranges, touch controls, forced colors, and chart bounds passed.')
 
 
 if __name__=='__main__':
     data=extract()
-    image=check_poster(data['posts'])
+    check_poster(data['posts'])
     check_kit()
     with sync_playwright() as pw:
         browser=pw.chromium.launch()
@@ -163,7 +221,7 @@ if __name__=='__main__':
         errors=[]
         page.on('pageerror',lambda exc: errors.append(str(exc)))
         page.on('request',lambda req: errors.append(req.url) if req.url.startswith('http') else None)
-        browser_checks(page,data,image)
+        browser_checks(page,data)
         layouts(page)
         assert not errors, errors
         browser.close()
