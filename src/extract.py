@@ -66,6 +66,15 @@ def check(rows):
     before = [p for p in rows if p['delta'] < 0]
     after = [p for p in rows if p['delta'] > 0]
     assert len(before) == 37 and len(after) == 106
+    names = lambda ps: {p['handle'].casefold() for p in ps}
+    matching = [p for p in after if p['category'] in ('Exact phrase', 'Case variant')]
+    assert len(names(before)) == 37 and len(names(after)) == 104
+    assert len(matching) == 100 and len(names(matching)) == 98
+    assert names(before).isdisjoint(names(matching))
+    assert len(names([p for p in matching if p['delta'] <= 92])) == 18
+    assert len(names(before + matching)) == 135
+    assert len(names(rows[:6])) == 6
+    assert len(names([p for p in after if p['text'].endswith(COMBO)])) == 60
     assert all(p['category'] == 'Exact phrase' for p in before)
     assert [p['delta'] for p in rows[:7]] == [-92] * 6 + [-89]
     assert [p['delta'] for p in after[:3]] == [7, 8, 8] and after[-1]['time'] == '11:40:50'
