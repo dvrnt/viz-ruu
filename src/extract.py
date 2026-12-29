@@ -78,6 +78,9 @@ def check(rows):
     assert all(p['category'] == 'Exact phrase' for p in before)
     assert [p['delta'] for p in rows[:7]] == [-92] * 6 + [-89]
     assert [p['delta'] for p in after[:3]] == [7, 8, 8] and after[-1]['time'] == '11:40:50'
+    assert len(names(after[:3])) == 3 and all(p['text'].endswith(COMBO) for p in after[:3])
+    assert all('sepakat bedah bersama RUU ketenagakerjaan' in after[i]['text'] for i in (0, 2))
+    assert all(p['time'] == '09:55:00' for p in rows[:6])
     assert [sum(p['delta'] <= n for p in after) for n in (92, 300, 600, 900, 1800)] == [18, 44, 68, 85, 96]
     assert [sum(p['text'].endswith(COMBO) for p in group) for group in (before, after)] == [16, 62]
     assert sum('sepakat bedah bersama ruu ketenagakerjaan' in p['text'].casefold() for p in after) == 7

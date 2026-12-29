@@ -502,6 +502,7 @@ function noteFor(p) {
   if (p === seed) return 'Saat instruksi ini muncul, ' + cumulative(-1) + ' akun sudah memakai frasa yang disorot.';
   if (p.delta === 7) return 'Unggahan pertama setelah instruksi. Tagar dan frasa muncul berurutan di akhir teks.';
   if (p.handle === 'CantiqDede84584') return 'Seperti unggahan pukul 09:56:39, teks ini juga memuat “sepakat bedah bersama RUU ketenagakerjaan”.';
+  if (p.handle === 'wonyoung283161') return 'Dalam delapan detik setelah instruksi, tiga akun sudah memakai tagar dan frasa yang sama sebagai penutup.';
   const previous = earlier.get(p.text);
   if (previous !== p) return 'Seluruh teks sama dengan unggahan @' + previous.handle + ' pukul ' + previous.time + '.';
   if (p.category === 'Tag only') return 'Tagar sama, tetapi tidak ada frasa lengkap yang diminta.';
@@ -585,7 +586,7 @@ function range() {
     ? 'Dari 09:55:00 sampai 11:40:50 WIB, 135 akun menggunakan frasa ini dalam 137 unggahan.'
     : 'Dalam 92 detik sebelum instruksi, 37 akun memakai frasa ini. Dalam 92 detik setelahnya, 18 akun lain.';
   $('chartHint').textContent = state.full ? 'Pilih batang untuk membaca satu menit.' : 'Pilih titik untuk membaca unggahan.';
-  $('total').textContent = rows.length + ' unggahan dari ' + distinct(rows) + ' akun' + (state.filtered ? ' dengan frasa yang sama' : ' dalam rentang ini') + '.';
+  $('total').textContent = rows.length + ' unggahan dari ' + distinct(rows) + ' akun' + (state.filtered ? ' dengan frasa yang sama' : ', termasuk instruksi') + '.';
   if (state.table) renderTable();
   draw();
   select(state.focus);
@@ -660,8 +661,7 @@ function draw() {
       markers.push({t:p.delta,x:px,y:py,dot});
     }
     // Keep the dense 09:55:15 and 09:55:16 stacks clear of annotations.
-    const firstTop = markers.filter(m=>m.t===start).at(-1);
-    label(left,firstTop.y-10,firstCount+' akun','ink','middle');
+    label(left,floor+16,firstCount+' akun','ink','middle');
   } else {
     const bins = new Map();
     for (const p of rows) {
@@ -696,7 +696,7 @@ function draw() {
     disk(cx,y(37),4,'seed-dot');
   }
   if (!state.filtered) diamond(cx,bottom,7);
-  const dates = state.full ? (narrow ? [start,2008,lastTime] : [start,808,1708,2608,3508,4408,5308,lastTime])
+  const dates = state.full ? (narrow ? [start,start+50*60,lastTime] : [start,...[15,30,45,60,75,90].map(m=>start+m*60),lastTime])
     : (narrow ? [start,0,windowEnd] : [start,-46,0,46,windowEnd]);
   for (const t of dates) {
     const a = t === start ? 'start' : t === dates.at(-1) ? 'end' : 'middle';
@@ -723,7 +723,7 @@ function showCursor() {
   $('point').setAttribute('cx',px);
   $('point').setAttribute('cy',py);
   for (const m of markers) if (m.dot) m.dot.classList.toggle('chosen',m.t===state.focus);
-  chart.setAttribute('aria-valuenow',times.indexOf(state.focus)+1);
+  chart.setAttribute('aria-valuenow',times.indexOf(state.focus) + 1);
   chart.setAttribute('aria-valuemax',times.length);
   chart.setAttribute('aria-valuetext',description());
 }
@@ -770,6 +770,7 @@ function play() {
   // Event cadence, not simulated wall-clock time. No motion until explicitly started.
   state.timer = setInterval(()=>step(1),1500);
 }
+$('pickedLink').onclick = stop;
 $('playback').onclick = play;
 $('timePrev').onclick = () => { stop(); step(-1); };
 $('timeNext').onclick = () => { stop(); step(1); };
@@ -791,6 +792,10 @@ $('swap').onclick=()=>{
   $('swap').setAttribute('aria-pressed',state.table);
   $('swap').querySelector('span').textContent = state.table?'Kembali ke kronologi':'Baca sebagai tabel';
   if (state.table) renderTable();
+  else if (state.minute !== null) {
+    state.limit = times.filter(t => minuteOf(t) === state.minute).length;
+    $('atMinute').textContent = 'Pukul ' + time(state.focus).slice(0,5) + ' WIB: ' + rows.filter(p=>minuteOf(p.delta)===state.minute).length + ' unggahan.';
+  }
   showLog();
 };
 $('more').onclick=()=>{
@@ -816,7 +821,7 @@ chart.onclick=e=>{
   const closest = (list,dist) => list.reduce((best,item)=>dist(item)<dist(best)?item:best);
   if (state.full && py >= barStart && py <= chart.clientHeight-26) {
     const minute = closest(markers,m=>Math.abs(m.x-px));
-    const count = times.filter(t=>minuteOf(t)===minute.minute).length;
+    const count = times.filter(t => minuteOf(t) === minute.minute).length;
     if (Math.abs(minute.x-px) > Math.max(7,axisX(firstDelta+30)-axisX(firstDelta))) return;
     select(minute.t,count,minute.minute);
   } else if (e.target.classList.contains('dot')) {
