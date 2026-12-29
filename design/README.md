@@ -1,17 +1,18 @@
-# Jejak percakapan | RUU Ketenagakerjaan
+# Dari Prompt ke Lonjakan Tagar
 
-Satu halaman editorial dan satu lembar gambar. Sesuai arahan 29 Desember 2026, semua tampilan mengikuti urutan waktu. Tidak ada kartu perbandingan atau diagram jaringan. Semua tanggal dan detik adalah WIB. Arsip lokal, tanpa panggilan jaringan. Ringkasan didahulukan, detail dapat diperiksa tanpa meninggalkan grafik. Tidak ada garis pengaruh antarakun.
+Arahan 29 Desember 2026: buka langsung pada lembar putih **Seluruh waktu**. Tidak ada masthead, unduhan, atau judul kedua di atas grafik. Satu kutipan utuh mendampingi pilihan waktu. Tabel dan metode dibuka hanya bila dibutuhkan. Poster cetak tetap terpisah.
 
 | Pekerjaan pembaca | Bagian | Pertanyaan | Aksi |
 |---|---|---|---|
-| Mengetahui jumlah akun | Garis waktu | Berapa akun berbeda menggunakan frasa hingga detik ini? | Pilih posisi pada garis atau putar urutan waktu |
-| Membandingkan kata | Urutan unggahan | Bagian mana yang sama dengan instruksi? | Pilih Instruksi lalu baca unggahan +7 dan +8 detik |
-| Mengurutkan kejadian | Kronologi | Apakah frasa muncul lebih dulu? | Pilih detik atau menit |
-| Memeriksa sumber | Tabel | Apa isi unggahan pada waktu itu? | Pilih rentang, saring frasa dan buka tautan arsip |
-| Membawa rangkuman | Poster | Apa yang bisa ditunjukkan tanpa interaksi? | Buka gambar atau cetak |
+| Memahami lonjakan | Grafik utama | Berapa unggahan yang sudah ada saat prompt muncul dan berapa yang menyusul? | Baca penanda prompt dan perubahan dalam 10 menit |
+| Menelusuri detik awal | Pilihan waktu | Apa yang terbit sebelum dan segera setelah prompt? | Pilih ±92 detik, gunakan panah atau putar |
+| Membandingkan teks | Kutipan | Bagian mana yang sama dengan prompt? | Baca sorotan dan buka unggahan lain pada waktu yang sama |
+| Memeriksa sumber | Arsip dan metode | Siapa yang menulisnya dan kapan? | Buka tabel, saring frasa, pilih tautan asli |
 
 ## Arah visual
 
-Gunakan satu palet terang tetap, termasuk pada gambar. Latar putih kebiruan, teks tinta gelap, lingkaran biru untuk unggahan dengan frasa, wajik jingga untuk instruksi dan lingkaran kosong untuk tagar tanpa frasa. Sorotan seperti stabilo kuning menandai **kata**, bukan kesimpulan. Tagar punya warna biru tersendiri. Label, garis tepi, dan bentuk membedakan fungsi tanpa bergantung pada warna. Garis waktu horizontal tidak mengubah jarak antarwaktu. Tumpukan titik seperti pada garis waktu menyusun tanda pengenal rubrik. Garis bertangga menunjukkan jumlah kumulatif akun unik yang menggunakan frasa. Titik atau batang menunjukkan volume unggahan, bukan bukti penyebabnya. Tidak ada logo penerbit, tanda akun terverifikasi atau foto sebagai bukti identitas.
+Satu palet terang untuk layar dan cetak. Lembar putih berlatar pucat, judul Georgia dan teks Segoe UI atau Arial dengan angka tabular. Grafik memakai skala waktu linear WIB. Garis bertangga menghitung **unggahan bertagar**, termasuk prompt. Batang di bawahnya menunjukkan volume per menit. Dalam rentang pendek, satu titik mewakili satu unggahan dan posisi vertikal hanya menghindari tumpang tindih. Poster tetap menghitung akun unik pemakai frasa, bukan unggahan.
 
-Georgia untuk judul editorial dan angka besar, Segoe UI dan Arial untuk isi, label dan tombol. Tombol biru tua untuk membuka pilihan aktif, tombol bergaris untuk mengubah rentang dan membandingkan, kontrol ikon untuk maju dan mundur. Ukuran data tabular. Gunakan seluruh kutipan asli. Satu area baca menyatukan grafik dan pilihan waktu. Lebar minimum 320 piksel, contoh ditumpuk di ponsel. Tidak ada tema alternatif. Semua nilai antarmuka bersumber dari tokens.css dan komponen kit.css. Grafik menghitung posisi tanda dari ukuran wadah. Poster mandiri mengulangi palet dari token sebagai atribut SVG. Sumber HTML dan kit dirangkai ke satu index.html untuk dibuka secara luring.
+Label langsung menggantikan legenda panjang. Wajik jingga menandai prompt, lingkaran biru menandai jumlah pada waktu tertentu. Jarak dari prompt ke penanda berikutnya sama dengan 10 menit, bukan hubungan sebab akibat. Tagar berwarna biru dan stabilo kuning hanya menandai frasa asli. Tidak ada garis pengaruh antarakun.
+
+Lebar minimum 320 piksel. Pilihan rentang memakai kontrol bawaan. Tombol biru tua untuk putar atau jeda, panah untuk berpindah, tombol bergaris untuk pintasan arsip. Sasaran kontrol minimal 44 piksel. Tabel beralih menjadi deretan unggahan di ponsel. Warna, ukuran dan komponen bersumber dari `tokens.css` dan `kit.css`. Posisi tanda SVG mengikuti ukuran wadah. Poster memakai warna dan jenis huruf dari token sebagai atribut SVG. HTML dirangkai ke satu berkas luring.

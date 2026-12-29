@@ -1,15 +1,16 @@
-# Satu frasa, 135 akun
+# Dari Prompt ke Lonjakan Tagar
 
-Buka **[index.html](index.html)** di peramban. Seluruh data dan unduhan PNG tertanam di dalamnya. Berkas HTML dapat disalin sendiri dan dibuka tanpa server atau koneksi internet. Hanya tautan sumber ke X yang memerlukan koneksi. Materi ini untuk telaah redaksi.
+Buka **[index.html](index.html)** di peramban ponsel atau komputer. Grafik dan semua teks unggahan tertanam dalam satu berkas yang bisa dibaca tanpa koneksi internet. Hanya tautan ke X yang memerlukan koneksi. Materi ini untuk telaah redaksi.
 
-**Materi cetak:** [PNG 2160 × 2700](infografik.png) · [PDF satu halaman](infografik.pdf) · [SVG dengan teks yang bisa disunting](infografik.svg). SVG menggunakan Georgia dan Segoe UI. Gunakan PDF atau PNG untuk mempertahankan tata letak pada komputer lain.
+**Materi cetak terpisah, berfokus pada jumlah akun pemakai frasa:** [PNG 2160 × 2700](infografik.png) · [PDF satu halaman](infografik.pdf) · [SVG yang bisa disunting](infografik.svg). SVG menggunakan Georgia dan Segoe UI. Gunakan PDF atau PNG untuk mempertahankan tata letaknya.
 
 ## Membaca kronologi
 
-- **±92 detik** menampilkan periode 09:55:00 sampai 09:58:04 WIB, 17 April 2026. Garis menunjukkan jumlah akun unik yang sudah memakai frasa di luar instruksi. Titik mewakili unggahan. Posisi mendatar mengikuti detik sebenarnya. Posisi vertikal titik hanya untuk mencegah tumpang tindih.
-- **Seluruh waktu** mencakup semua 144 unggahan dari 142 akun dalam arsip topik ini hingga 11:40:50 WIB. Batang merangkum unggahan per menit. Pilih batang untuk membaca unggahan menit itu, atau pilih posisi pada garis untuk mencari detik terdekat dengan unggahan. Menit terakhir hanya mencakup waktu sampai unggahan terakhir.
-- Pilih **6 akun pertama**, **Instruksi**, atau **+7 detik**. Gunakan panah kiri/kanan pada grafik atau tombol putar untuk berpindah ke detik yang memuat unggahan. Jeda pemutaran antarperistiwa seragam, bukan waktu sebenarnya. Waktu di sumbu tetap linear. Nama akun dalam daftar menautkan unggahan asli. Tabel diurutkan menurut waktu WIB.
-- Pilih **Hanya frasa yang cocok** untuk menyisakan 137 unggahan dari 135 akun pada rentang penuh. Tanda waktu instruksi tetap menjadi acuan. Warna kuning menandai teks frasa dan biru menandai tagar.
+- **Seluruh waktu** langsung menampilkan 144 unggahan bertagar #DialogRUUKetenagakerjaan dari 09:55:00 hingga 11:40:50 WIB, 17 April 2026. Garis menunjukkan total unggahan, bukan jumlah akun. Batang menghitung unggahan per menit kalender. Menit terakhir berakhir pada unggahan terakhir.
+- Wajik jingga menandai prompt @AyanaHumairah pada 09:56:32 WIB. Sebelumnya sudah ada 37 unggahan, sehingga prompt menjadi unggahan ke-38. Dalam 10 menit berikutnya ada 68 unggahan baru, sehingga totalnya menjadi 106 pada 10:06:32. Ini berbeda dari 106 unggahan **selama seluruh periode setelah prompt**. Menit tersibuk dalam arsip justru sebelum prompt, yaitu 09:55 dengan 32 unggahan.
+- Pilih label, garis, atau batang untuk membaca unggahan. Pilih **±92 detik** untuk memperbesar rentang 09:55:00 sampai 09:58:04. Satu titik mewakili satu unggahan selain prompt. Tumpukan titik hanya menghindari tumpang tindih, jarak mendatar tetap mengikuti waktu.
+- Gunakan panah atau tombol putar untuk berpindah antardetik yang memuat unggahan. Jeda pemutaran tetap, bukan waktu sebenarnya. Bila ada beberapa unggahan pada detik atau menit yang dipilih, buka **unggahan lainnya** di bawah kutipan pertama.
+- Buka **Arsip** untuk melihat tabel dan **Sumber dan metode** untuk penjelasan. Penyaring **Hanya frasa yang cocok** berlaku pada tabel saja. Kuning menandai frasa dan biru menandai tagar. Nama akun menautkan unggahan asli.
 
 ## Angka yang perlu dibedakan
 
@@ -26,7 +27,7 @@ Dalam delapan detik setelah instruksi, tiga akun menutup unggahan dengan tagar l
 
 ## Data dan pembuatan ulang
 
-Sumber lokal: lembar **All 144 posts** dalam `../coordination_review/X_Prompt.xlsx`. Setiap baris diperiksa terhadap ID, teks, waktu, nama akun, dan tautan dalam `../profil_twitter_json/`. Arsip tersaring ada di [data/unggahan.json](data/unggahan.json). ID adalah teks. Pada detik yang sama, urutan ID hanya untuk penyajian. Pedoman sebelumnya: [Panduan Interaktif Dialog RUU](../coordination_review/Panduan_Interaktif_DialogRUU.md). Arahan terakhir mengutamakan kronologi dan jumlah akun unik.
+Sumber lokal: lembar **All 144 posts** dalam `../coordination_review/X_Prompt.xlsx`. Setiap baris diperiksa terhadap ID, teks, waktu, nama akun, dan tautan dalam `../profil_twitter_json/`. Arsip tersaring ada di [data/unggahan.json](data/unggahan.json). ID adalah teks. Pada detik yang sama, urutan ID hanya untuk penyajian. Pedoman sebelumnya: [Panduan Interaktif Dialog RUU](../coordination_review/Panduan_Interaktif_DialogRUU.md). Grafik interaktif mengutamakan jumlah unggahan bertagar, sedangkan poster membandingkan akun unik.
 
 Penyuntingan: ubah `src/story.html`, `src/story.js` atau berkas di `design/`, bukan HTML keluaran. Dengan Python 3.11+, openpyxl, Playwright dan Chromium lokal, jalankan dari folder ini:
 
@@ -35,4 +36,4 @@ Penyuntingan: ubah `src/story.html`, `src/story.js` atau berkas di `design/`, bu
     python -B src/build.py
     python -B src/verify.py
 
-Perintah pertama dan terakhir membutuhkan arsip sumber. Untuk merangkai ulang HTML dengan data dan poster yang tersedia, cukup jalankan perintah ketiga. Uji memeriksa semua baris, pergerakan penghitung di 125 detik aktif, label, penyaring, tabel, poster, dan tata letak pada 13 lebar layar.
+Perintah pertama dan terakhir membutuhkan arsip sumber. Untuk merangkai ulang HTML dengan data yang tersedia, cukup jalankan perintah ketiga. Uji memeriksa semua baris, jumlah unggahan kumulatif pada 125 detik aktif, label, penyaring, tabel, poster, dan tata letak pada 13 lebar layar.
