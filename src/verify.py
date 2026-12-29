@@ -93,6 +93,14 @@ def browser_checks(page, data):
     assert page.locator('details[open]').count() == 0
     ranges = page.locator('select#range')
     assert ranges.input_value() == 'all'
+    assert ranges.locator('option:checked').inner_text() == 'Keseluruhan'
+    assert page.locator('#playback').get_attribute('aria-label') == 'Putar kronologi'
+    assert page.evaluate('''async () => {
+        await document.fonts.ready;
+        return document.fonts.size === 3 && [...document.fonts].every(f => f.status === 'loaded') &&
+            getComputedStyle(document.querySelector('h1')).fontFamily.includes('Lora') &&
+            getComputedStyle(document.querySelector('.words')).fontFamily.includes('PT Sans');
+    }''')
     assert ranges.locator('option').evaluate_all('os => os.map(o => o.value)') == ['all', 'short']
     graph = page.locator('#graphArea')
     clock = page.locator('#clock')
@@ -228,7 +236,15 @@ def phone_checks(browser):
     page.goto((ROOT/'index.html').as_uri())
     assert page.evaluate('''() => innerWidth === 390 && scrollY === 0 &&
         document.querySelector('#pickedPosts .words').getBoundingClientRect().bottom <= innerHeight''')
+    button = page.locator('#playback')
+    assert button.get_attribute('aria-label') == 'Jeda kronologi'
+    expect(page.locator('#clock')).to_have_text('09:56:39 WIB', timeout=6000)
+    expect(page.locator('#clock')).to_have_text('09:56:40 WIB', timeout=3000)
+    button.tap()
+    assert button.get_attribute('aria-label') == 'Putar kronologi'
+    button.tap()
     page.tap('#graphArea .stamp.rise')
+    assert button.get_attribute('aria-label') == 'Putar kronologi'
     assert page.locator('#postCount').inner_text() == '106 dari 144 unggahan'
     page.tap('#graphArea .seed-text')
     assert page.locator('#clock').inner_text() == '09:56:32 WIB'

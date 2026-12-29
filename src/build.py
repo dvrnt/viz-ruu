@@ -1,10 +1,24 @@
 """Package the verified X archive and interactive timeline in one offline file."""
+import base64
 import json
 from extract import ROOT, check, TAG, PHRASE
 
 
 def read(name):
     return (ROOT / name).read_text(encoding='utf-8')
+
+
+def fonts():
+    styles = []
+    for slug, family, weights in [('lora', 'Lora', [700]), ('pt-sans', 'PT Sans', [400, 700])]:
+        license_text = read(f'design/fonts/{slug}-LICENSE.txt').strip().lstrip('\ufeff')
+        styles.append(f'/* {license_text} */')
+        for weight in weights:
+            font = ROOT / f'design/fonts/{slug}-{weight}.woff2'
+            encoded = base64.b64encode(font.read_bytes()).decode('ascii')
+            styles.append(f"@font-face {{font-family:'{family}';font-weight:{weight};"
+                          f"src:url(data:font/woff2;base64,{encoded}) format('woff2');}}")
+    return '\n'.join(styles)
 
 
 def main():
@@ -14,7 +28,7 @@ def main():
     inline = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
     page = read('src/story.html')
     for key, value in [
-        ('STYLE', read('design/tokens.css') + '\n' + read('design/kit.css')),
+        ('STYLE', fonts() + '\n' + read('design/tokens.css') + '\n' + read('design/kit.css')),
         ('SCRIPT', read('src/story.js')),
         ('DATA', inline),
     ]:

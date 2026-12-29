@@ -284,7 +284,7 @@ function select(t, minute=null) {
   if (!state.timer && document.activeElement !== chart) $('announcer').textContent = description();
 }
 function stop() {
-  clearInterval(state.timer);
+  clearTimeout(state.timer);
   state.timer = null;
   $('playback').querySelector('use').setAttribute('href','#play');
   $('playback').setAttribute('aria-label','Putar kronologi');
@@ -295,15 +295,22 @@ function step(n) {
   if (idx === times.length-1) stop();
   select(times[idx]);
 }
-function play() {
-  if (state.timer) { stop(); $('announcer').textContent=description(); return; }
+const cadence = 1500;
+function play(delay = cadence) {
   if (endOfSelection() >= times.at(-1)) select(times[0]);
   $('playback').querySelector('use').setAttribute('href','#pause');
   $('playback').setAttribute('aria-label','Jeda kronologi');
-  // Event cadence, not simulated wall-clock time. No motion until explicitly started.
-  state.timer = setInterval(()=>step(1),1500);
+  function advance() {
+    step(1);
+    if (state.timer) state.timer = setTimeout(advance, cadence);
+  }
+  state.timer = setTimeout(advance, delay);
 }
-$('playback').onclick = play;
+$('playback').onclick = () => {
+  if (!state.timer) return play();
+  stop();
+  $('announcer').textContent = description();
+};
 $('timePrev').onclick = () => { stop(); step(-1); };
 $('timeNext').onclick = () => { stop(); step(1); };
 for (const [id,t] of Object.entries(shortcuts)) $(id).onclick = () => { stop(); select(t); };
@@ -342,7 +349,16 @@ chart.onclick = e => {
   select(closest(times,t=>Math.abs(t-xTime(px))));
 };
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop(); });
+document.addEventListener('pointerdown', e => {
+  if (state.timer && !e.target.closest('#playback')) stop();
+});
+document.addEventListener('focusin', e => {
+  if (state.timer && e.target !== $('playback')) stop();
+});
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) stop(); });
 range();
+if (!document.hidden && !reducedMotion.matches) play(4000);
 new ResizeObserver(() => {
   const box = chart.firstChild.viewBox.baseVal;
   if (chart.clientWidth !== box.width || chart.clientHeight !== box.height) {

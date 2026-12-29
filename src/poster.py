@@ -41,7 +41,7 @@ def rect(x, y, w, h, color):
 
 
 def label(x, y, body, size=26, color='ink', weight=400, font='sans', attrs=''):
-    add(f'<text x="{x}" y="{y}" font-family="{tokens[font]}" font-size="{size}" font-weight="{weight}" fill="{tokens[color]}" {attrs}>{body}</text>')
+    add(f'<text x="{x}" y="{y}" font-family="{tokens["print-" + font]}" font-size="{size}" font-weight="{weight}" fill="{tokens[color]}" {attrs}>{body}</text>')
 
 
 def dot(x, y, filled=True, r=9):

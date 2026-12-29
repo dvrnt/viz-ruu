@@ -13,8 +13,10 @@
   --orange: #b4430a;
   --peach: #fff0e4;
   --marker: #ffe58b;
-  --display: Georgia, 'Times New Roman', serif;
-  --sans: 'Segoe UI', Arial, sans-serif;
+  --display: 'Lora', Georgia, serif;
+  --sans: 'PT Sans', 'Segoe UI', Arial, sans-serif;
+  --print-display: Georgia, 'Times New Roman', serif;
+  --print-sans: 'Segoe UI', Arial, sans-serif;
   --title: clamp(1.75rem, 4.6vw, 2.65rem);
   --quote: clamp(1rem, 1.8vw, 1.1rem);
   --body: 1rem;

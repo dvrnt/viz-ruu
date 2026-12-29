@@ -6,10 +6,10 @@ Buka **[index.html](index.html)** di peramban ponsel atau komputer. Grafik dan s
 
 ## Membaca kronologi
 
-- **Seluruh waktu** langsung menampilkan 144 unggahan bertagar #DialogRUUKetenagakerjaan dari 09:55:00 hingga 11:40:50 WIB, 17 April 2026. Garis menunjukkan total unggahan, bukan jumlah akun. Batang menghitung unggahan per menit kalender. Menit terakhir berakhir pada unggahan terakhir.
+- **Keseluruhan** langsung menampilkan 144 unggahan bertagar #DialogRUUKetenagakerjaan dari 09:55:00 hingga 11:40:50 WIB, 17 April 2026. Garis menunjukkan total unggahan, bukan jumlah akun. Batang menghitung unggahan per menit kalender. Menit terakhir berakhir pada unggahan terakhir.
 - Wajik jingga menandai prompt @AyanaHumairah pada 09:56:32 WIB. Sebelumnya sudah ada 37 unggahan, sehingga prompt menjadi unggahan ke-38. Dalam 10 menit berikutnya ada 68 unggahan baru, sehingga totalnya menjadi 106 pada 10:06:32. Ini berbeda dari 106 unggahan **selama seluruh periode setelah prompt**. Menit tersibuk dalam arsip justru sebelum prompt, yaitu 09:55 dengan 32 unggahan.
 - Pilih label, garis, atau batang untuk membaca unggahan. Pilih **±92 detik** untuk memperbesar rentang 09:55:00 sampai 09:58:04. Satu titik mewakili satu unggahan selain prompt. Tumpukan titik hanya menghindari tumpang tindih, jarak mendatar tetap mengikuti waktu.
-- Gunakan panah atau tombol putar untuk berpindah antardetik yang memuat unggahan. Jeda pemutaran tetap, bukan waktu sebenarnya. Bila ada beberapa unggahan pada detik atau menit yang dipilih, buka **unggahan lainnya** di bawah kutipan pertama.
+- Gunakan panah atau tombol putar untuk berpindah antardetik yang memuat unggahan. Pemutaran otomatis dimulai setelah 4 detik, lalu maju setiap 1,5 detik hingga akhir. Gunakan tombol jeda untuk berhenti. Jika perangkat mengurangi gerakan, pemutaran hanya dimulai secara manual. Bila ada beberapa unggahan pada detik atau menit yang dipilih, buka **unggahan lainnya** di bawah kutipan pertama.
 - Buka **Arsip** untuk melihat tabel dan **Sumber dan metode** untuk penjelasan. Penyaring **Hanya frasa yang cocok** berlaku pada tabel saja. Kuning menandai frasa dan biru menandai tagar. Nama akun menautkan unggahan asli.
 
 ## Angka yang perlu dibedakan
